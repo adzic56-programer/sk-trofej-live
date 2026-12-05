@@ -14,7 +14,6 @@ module.exports = async function handler(req, res) {
     const response = await fetch(url, {
       method: "GET",
       redirect: "follow",
-      cache: "no-store",
       headers: {
         "Accept": "application/json"
       }
@@ -31,7 +30,7 @@ module.exports = async function handler(req, res) {
 
     res.setHeader(
       "Cache-Control",
-      "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"
+      "public, s-maxage=15, stale-while-revalidate=45"
     );
 
     return res.status(200).json(data);
