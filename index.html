@@ -1500,6 +1500,14 @@ async function loadResults() {
         performance.now(); 
 
       let exactScrollY = window.scrollY;
+             let userInteractingUntil = 0;
+   const pauseForUser = () => {
+     userInteractingUntil = performance.now() + 3000;
+   };
+   window.addEventListener("wheel", pauseForUser, { passive: true });
+   window.addEventListener("touchstart", pauseForUser, { passive: true });
+   window.addEventListener("touchmove", pauseForUser, { passive: true });
+
  
  
       function loop( 
@@ -1527,8 +1535,8 @@ async function loadResults() {
  
  
         if ( 
-          currentTime < 
-          scrollPauseUntil 
+          currentTime < scrollPauseUntil ||
+       currentTime < userInteractingUntil
         ) { 
  
           previousTime = 
