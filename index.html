@@ -551,24 +551,33 @@ async function loadResults() {
        LIVE TABELA 
        ================================================= */ 
  
-    function renderLive( 
-      results 
-    ) { 
- 
-      const container = 
-        document.getElementById( 
-          "liveResults" 
-        ); 
- 
- 
-      if (!container) { 
- 
-        return; 
- 
-      } 
- 
- 
-      let html = ""; 
+     let lastRenderedHash = "";
+
+ function renderLive( 
+   results 
+ ) { 
+
+   const container = 
+     document.getElementById( 
+       "liveResults" 
+     ); 
+
+
+   if (!container) { 
+
+     return; 
+
+   } 
+
+   const currentHash = JSON.stringify(results);
+   if (currentHash === lastRenderedHash) {
+     return;
+   }
+   lastRenderedHash = currentHash;
+
+
+   let html = "";
+
  
  
       (results.__activeCategories || CATEGORIES).forEach( 
@@ -1469,7 +1478,7 @@ async function loadResults() {
       2000; 
  
  
-    function startAutoScroll() { 
+        function startAutoScroll() { 
  
       if ( 
         VIEW !== "live" 
@@ -1489,6 +1498,8 @@ async function loadResults() {
  
       let previousTime = 
         performance.now(); 
+
+      let exactScrollY = window.scrollY;
  
  
       function loop( 
@@ -1502,6 +1513,8 @@ async function loadResults() {
  
           previousTime = 
             currentTime; 
+
+          exactScrollY = window.scrollY;
  
           autoScrollFrame = 
             requestAnimationFrame( 
@@ -1513,10 +1526,6 @@ async function loadResults() {
         } 
  
  
-        /* 
-          Čekanje na vrhu. 
-        */ 
- 
         if ( 
           currentTime < 
           scrollPauseUntil 
@@ -1524,6 +1533,8 @@ async function loadResults() {
  
           previousTime = 
             currentTime; 
+
+          exactScrollY = window.scrollY;
  
           autoScrollFrame = 
             requestAnimationFrame( 
@@ -1536,10 +1547,10 @@ async function loadResults() {
  
  
         const delta = 
-          ( 
-            currentTime - 
-            previousTime 
-          ) / 1000; 
+          Math.min(
+            (currentTime - previousTime) / 1000,
+            0.05
+          ); 
  
         previousTime = 
           currentTime; 
@@ -1551,11 +1562,6 @@ async function loadResults() {
             .scrollHeight - 
           window.innerHeight; 
  
- 
-        /* 
-          Ako nema dovoljno 
-          sadržaja za skrol. 
-        */ 
  
         if ( 
           maxScroll <= 5 
@@ -1571,16 +1577,8 @@ async function loadResults() {
         } 
  
  
-        const currentY = 
-          window.scrollY; 
- 
- 
-        /* 
-          KRAJ STRANICE 
-        */ 
- 
         if ( 
-          currentY >= 
+          exactScrollY >= 
           maxScroll - 2 
         ) { 
  
@@ -1591,6 +1589,8 @@ async function loadResults() {
           setTimeout( 
             () => { 
  
+              exactScrollY = 0;
+
               window.scrollTo({ 
  
                 top: 
@@ -1624,14 +1624,11 @@ async function loadResults() {
         } 
  
  
-        /* 
-          NORMALNO KRETANJE 
-        */ 
- 
-        window.scrollBy( 
+        exactScrollY += SCROLL_SPEED * delta;
+
+        window.scrollTo( 
           0, 
-          SCROLL_SPEED * 
-          delta 
+          exactScrollY 
         ); 
  
         autoScrollFrame = 
@@ -1658,8 +1655,8 @@ async function loadResults() {
           loop 
         ); 
  
-    } 
- 
+    }
+
  
     /* ================================================= 
        PAUZA / NASTAVI 
