@@ -1624,12 +1624,17 @@ async function loadResults() {
         } 
  
  
+                if (Math.abs(window.scrollY - exactScrollY) > 2) {
+          exactScrollY = window.scrollY;
+        }
+
         exactScrollY += SCROLL_SPEED * delta;
 
         window.scrollTo( 
           0, 
           exactScrollY 
-        ); 
+        );
+
  
         autoScrollFrame = 
           requestAnimationFrame( 
