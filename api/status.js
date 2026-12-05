@@ -13,8 +13,7 @@ module.exports = async function handler(req, res) {
 
     const response = await fetch(url, {
       method: "GET",
-      redirect: "follow",
-      cache: "no-store"
+      redirect: "follow"
     });
 
     if (!response.ok) {
@@ -23,7 +22,10 @@ module.exports = async function handler(req, res) {
 
     const data = await response.json();
 
-    res.setHeader("Cache-Control", "no-store");
+    res.setHeader(
+      "Cache-Control",
+      "public, s-maxage=15, stale-while-revalidate=45"
+    );
 
     return res.status(200).json(data);
 
